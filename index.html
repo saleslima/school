@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Painel responsivo para acompanhamento individual de estudantes." />
+  <title>Projeto Tutoria • Acompanhamento Individual</title>
+  <link rel="icon" href="assets/brasao.png" type="image/png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="topbar glass no-print">
+    <a class="brand-mini" href="#inicio" aria-label="Ir para o início">
+      <span class="brand-dot"></span>
+      <span>PAINEL TUTORIA</span>
+    </a>
+
+    <div class="top-actions">
+      <div id="firebaseStatus" class="sync-status" data-state="loading" aria-live="polite"><i></i><span>Conectando...</span></div>
+      <div class="theme-switcher" role="group" aria-label="Escolha de tema">
+        <button class="icon-btn theme-btn is-active" type="button" data-theme="day" title="Modo dia" aria-label="Ativar modo dia">☀</button>
+        <button class="icon-btn theme-btn" type="button" data-theme="night" title="Modo noite" aria-label="Ativar modo noite">☾</button>
+        <button class="icon-btn theme-btn" type="button" data-theme="neon" title="Modo neon" aria-label="Ativar modo neon">✦</button>
+      </div>
+      <button id="pdfBtn" class="btn btn-primary" type="button">
+        <span aria-hidden="true">⇩</span> Gerar PDF
+      </button>
+    </div>
+  </header>
+
+  <main id="inicio" class="page-shell">
+    <section class="hero glass">
+      <img class="hero-logo crest-logo" src="assets/brasao.png" alt="Brasão do Estado de São Paulo" />
+
+      <div class="hero-copy">
+        <h1>Escola Estadual José Camilo de Andrade</h1>
+        <p class="header-professor">Professora: <strong>Rosemeire Gomes Querobino</strong></p>
+        <p class="header-project">Projeto Tutoria – Ficha de Acompanhamento Individual</p>
+      </div>
+
+      <div class="school-logo-frame">
+        <img class="hero-logo school-logo" src="assets/logo_escola.png" alt="Logotipo da E.E. José Camilo de Andrade" />
+      </div>
+    </section>
+
+    <section id="printReport" class="print-report" aria-label="Relatório para impressão">
+      <h2 class="print-report-title">Acompanhamento dos estudantes</h2>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th class="print-col-name">Nome</th>
+            <th class="print-col-series">Série</th>
+            <th class="print-col-subject">Matéria</th>
+            <th class="print-col-level">Nível</th>
+            <th class="print-col-note">Observação</th>
+          </tr>
+        </thead>
+        <tbody id="printReportBody"></tbody>
+      </table>
+      <div id="printReportEmpty" class="print-empty" hidden>Nenhum estudante encontrado para impressão.</div>
+    </section>
+
+    <section class="toolbar glass no-print" aria-label="Filtros e ações">
+      <label class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="Pesquisar por nome ou série..." autocomplete="off" />
+        <kbd>Ctrl K</kbd>
+      </label>
+
+      <div class="filter-stack">
+        <label class="select-wrap">
+          <span>Matéria</span>
+          <select id="subjectFilter">
+            <option value="all">Todas</option>
+            <option value="Matemática">Matemática</option>
+            <option value="Língua Portuguesa">Língua Portuguesa</option>
+          </select>
+        </label>
+        <label class="select-wrap">
+          <span>Nível</span>
+          <select id="levelFilter">
+            <option value="all">Todos</option>
+            <option value="Avançado">Avançado</option>
+            <option value="Proficiente">Proficiente</option>
+            <option value="Básico">Básico</option>
+            <option value="Abaixo do Básico">Abaixo do Básico</option>
+          </select>
+        </label>
+      </div>
+
+      <button id="openFormBtn" class="btn btn-accent" type="button"><span aria-hidden="true">＋</span> Novo estudante</button>
+    </section>
+
+    <section id="searchResultsSection" class="panel glass search-results-section" hidden aria-live="polite">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">RESULTADO DA PESQUISA</span>
+          <h2>Dados do estudante</h2>
+        </div>
+        <div class="result-count"><strong id="resultCount">0</strong> resultado(s)</div>
+      </div>
+
+      <div id="emptyState" class="empty-state" hidden>
+        <div class="empty-orbit">⌕</div>
+        <h3>Nenhum estudante encontrado</h3>
+        <p>Confira o nome ou a série e tente novamente.</p>
+      </div>
+
+      <div id="searchResults" class="search-result-grid"></div>
+    </section>
+
+    <section class="stats-grid" aria-label="Resumo dos níveis">
+      <article class="stat-card glass level-advanced">
+        <div class="stat-icon">A</div>
+        <div><span>Avançado</span><strong id="advancedCount">0</strong></div>
+        <small id="advancedPercent">0% do total</small>
+      </article>
+      <article class="stat-card glass level-proficient">
+        <div class="stat-icon">P</div>
+        <div><span>Proficiente</span><strong id="proficientCount">0</strong></div>
+        <small id="proficientPercent">0% do total</small>
+      </article>
+      <article class="stat-card glass level-basic">
+        <div class="stat-icon">B</div>
+        <div><span>Básico</span><strong id="basicCount">0</strong></div>
+        <small id="basicPercent">0% do total</small>
+      </article>
+      <article class="stat-card glass level-below">
+        <div class="stat-icon">↓</div>
+        <div><span>Abaixo do Básico</span><strong id="belowCount">0</strong></div>
+        <small id="belowPercent">0% do total</small>
+      </article>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="panel glass">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">VISÃO ANALÍTICA</span>
+            <h2>Distribuição por nível</h2>
+          </div>
+          <span class="live-pill"><i></i> Atualizado</span>
+        </div>
+        <div class="chart-layout">
+          <div class="canvas-wrap"><canvas id="levelChart" width="420" height="300" aria-label="Gráfico de distribuição dos níveis"></canvas></div>
+          <div id="levelLegend" class="legend"></div>
+        </div>
+      </article>
+
+      <article class="panel glass">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">COMPARATIVO</span>
+            <h2>Estudantes por matéria</h2>
+          </div>
+        </div>
+        <div class="canvas-wrap bar-canvas"><canvas id="subjectChart" width="540" height="300" aria-label="Gráfico de estudantes por matéria"></canvas></div>
+      </article>
+    </section>
+
+  </main>
+
+  <dialog id="studentDialog" class="student-dialog">
+    <form id="studentForm" method="dialog" class="form-card">
+      <div class="form-header">
+        <div>
+          <span class="eyebrow">CADASTRO / EDIÇÃO</span>
+          <h2 id="formTitle">Novo estudante</h2>
+        </div>
+        <button id="closeDialogBtn" class="icon-btn" type="button" aria-label="Fechar">×</button>
+      </div>
+
+      <input id="studentId" type="hidden" />
+      <div class="form-grid">
+        <label class="field field-wide">
+          <span>Nome completo *</span>
+          <input id="studentName" type="text" placeholder="Ex.: Ana Clara de Souza" required maxlength="100" />
+        </label>
+
+        <label class="field">
+          <span>Série *</span>
+          <input id="studentSeries" type="text" placeholder="Ex.: 7º A" required maxlength="20" />
+        </label>
+
+        <label class="field">
+          <span>Matéria *</span>
+          <select id="studentSubject" required>
+            <option value="Matemática">Matemática</option>
+            <option value="Língua Portuguesa">Língua Portuguesa</option>
+          </select>
+        </label>
+
+        <label class="field field-wide">
+          <span>Nível de aprendizagem *</span>
+          <select id="studentLevel" required>
+            <option value="Avançado">Avançado</option>
+            <option value="Proficiente">Proficiente</option>
+            <option value="Básico">Básico</option>
+            <option value="Abaixo do Básico">Abaixo do Básico</option>
+          </select>
+        </label>
+
+        <label class="field field-wide">
+          <span>Observação / relatório do aluno</span>
+          <textarea id="studentNote" rows="5" maxlength="600" placeholder="Registre avanços, dificuldades, intervenções e próximos passos..."></textarea>
+          <small><span id="noteCounter">0</span>/600 caracteres</small>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button id="cancelBtn" class="btn btn-ghost" type="button">Cancelar</button>
+        <button id="formSaveBtn" class="btn btn-primary" type="submit">Salvar estudante</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

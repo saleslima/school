@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+  <title id="title">Brasão educacional</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3559e0"/><stop offset="1" stop-color="#14b8a6"/></linearGradient>
+    <filter id="s"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-opacity=".2"/></filter>
+  </defs>
+  <path d="M90 10 157 36v48c0 39-25 69-67 86-42-17-67-47-67-86V36z" fill="url(#g)" filter="url(#s)"/>
+  <path d="M90 25 143 46v38c0 30-18 54-53 70-35-16-53-40-53-70V46z" fill="#fff" opacity=".94"/>
+  <path d="M52 70c14-9 26-11 38-4v48c-12-7-24-5-38 4z" fill="#3559e0"/>
+  <path d="M128 70c-14-9-26-11-38-4v48c12-7 24-5 38 4z" fill="#14b8a6"/>
+  <path d="M90 66v49" stroke="#10203a" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  <circle cx="90" cy="48" r="8" fill="#f59e0b"/>
+  <path d="m90 35 3.5 8 8.5.7-6.5 5.6 2 8.3-7.5-4.4-7.5 4.4 2-8.3-6.5-5.6 8.5-.7z" fill="#fbbf24"/>
+</svg>
